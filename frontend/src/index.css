@@ -1,0 +1,499 @@
+@import "tailwindcss";
+
+:root {
+  --codex-bg: #060708;
+  --codex-bg-lift: #14161b;
+  --codex-card-bg: rgba(22, 24, 29, 0.62);
+  --codex-card-border: rgba(255, 255, 255, 0.1);
+  --codex-card-highlight: rgba(255, 255, 255, 0.12);
+  --codex-text-primary: #f5f7fa;
+  --codex-text-muted: #9ca3af;
+  --codex-text-dim: #6b7280;
+  --codex-tile-bg: #ffffff;
+  --codex-tile-icon: #0b0d11;
+  --codex-google-bg: #ffffff;
+  --codex-google-border: #d3d7dd;
+  --codex-google-border-hover: #ffffff;
+  --codex-google-text: #1f2328;
+  --codex-focus-ring: #ffffff;
+  --codex-error-text: #fca5a5;
+  --codex-error-bg: rgba(239, 68, 68, 0.12);
+  --codex-error-border: rgba(248, 113, 113, 0.28);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+  background-color: var(--codex-bg);
+  color: var(--codex-text-primary);
+  font-family: "Sora", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Main login viewport with radial center lift and safe-area insets */
+.codex-page {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding:
+    max(24px, calc(16px + env(safe-area-inset-top)))
+    max(20px, calc(16px + env(safe-area-inset-right)))
+    max(24px, calc(16px + env(safe-area-inset-bottom)))
+    max(20px, calc(16px + env(safe-area-inset-left)));
+  background-color: var(--codex-bg);
+  background-image: radial-gradient(
+    circle at 50% 50%,
+    var(--codex-bg-lift) 0%,
+    var(--codex-bg) 62%
+  );
+}
+
+/* Fullscreen particle canvas layer */
+.codex-intro-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 1;
+  transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.codex-intro-canvas--fading {
+  opacity: 0;
+}
+
+/* Centered login card container (always mounted to avoid layout shift) */
+.codex-card-wrap {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 420px;
+}
+
+.codex-card {
+  width: 100%;
+  padding: 36px 32px 30px;
+  border-radius: 24px;
+  background: var(--codex-card-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--codex-card-border);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.65),
+    0 6px 20px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 var(--codex-card-highlight);
+  text-align: center;
+  opacity: 0;
+  transform: translateY(18px);
+  pointer-events: none;
+  transition:
+    opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.codex-card--visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* White rounded logo tile with dark code icon */
+.codex-logo-tile {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 20px;
+  border-radius: 14px;
+  background-color: var(--codex-tile-bg);
+  color: var(--codex-tile-icon);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.codex-logo-icon {
+  width: 24px;
+  height: 24px;
+}
+
+.codex-heading {
+  margin: 0;
+  font-size: 1.6rem;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--codex-text-primary);
+}
+
+.codex-subtext {
+  margin: 10px 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--codex-text-muted);
+}
+
+.codex-actions {
+  margin-top: 28px;
+}
+
+/* Continue with Google button */
+.codex-google-btn {
+  width: 100%;
+  height: 54px;
+  padding: 0 20px;
+  border-radius: 14px;
+  background-color: var(--codex-google-bg);
+  border: 1px solid var(--codex-google-border);
+  color: var(--codex-google-text);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.14s ease,
+    opacity 0.2s ease;
+}
+
+.codex-google-btn:hover:not(:disabled) {
+  border-color: var(--codex-google-border-hover);
+  box-shadow:
+    0 0 0 4px rgba(255, 255, 255, 0.12),
+    0 8px 24px rgba(255, 255, 255, 0.14);
+}
+
+.codex-google-btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.codex-google-btn:focus-visible {
+  outline: 2px solid var(--codex-focus-ring);
+  outline-offset: 3px;
+}
+
+.codex-google-btn:disabled {
+  opacity: 0.68;
+  cursor: not-allowed;
+}
+
+.codex-google-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.codex-error {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background-color: var(--codex-error-bg);
+  border: 1px solid var(--codex-error-border);
+  color: var(--codex-error-text);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.codex-footer {
+  margin: 20px 0 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--codex-text-dim);
+}
+
+@media (max-width: 599px) {
+  .codex-card {
+    padding: 30px 22px 26px;
+    border-radius: 22px;
+  }
+
+  .codex-heading {
+    font-size: 1.45rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .codex-intro-canvas {
+    display: none;
+  }
+
+  .codex-card {
+    transition: none;
+    transform: none;
+  }
+}
+
+:root {
+  --codex-bg: #060708;
+  --codex-bg-lift: #14161b;
+  --codex-card-bg: rgba(22, 24, 29, 0.62);
+  --codex-card-border: rgba(255, 255, 255, 0.1);
+  --codex-card-highlight: rgba(255, 255, 255, 0.12);
+  --codex-text-primary: #f5f7fa;
+  --codex-text-muted: #9ca3af;
+  --codex-text-dim: #6b7280;
+  --codex-tile-bg: #ffffff;
+  --codex-tile-icon: #0b0d11;
+  --codex-google-bg: #ffffff;
+  --codex-google-border: #d3d7dd;
+  --codex-google-border-hover: #ffffff;
+  --codex-google-text: #1f2328;
+  --codex-focus-ring: #ffffff;
+  --codex-error-text: #fca5a5;
+  --codex-error-bg: rgba(239, 68, 68, 0.12);
+  --codex-error-border: rgba(248, 113, 113, 0.28);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+  background-color: var(--codex-bg);
+  color: var(--codex-text-primary);
+  font-family: "Sora", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Main login viewport with radial center lift and safe-area insets */
+.codex-page {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding:
+    max(24px, calc(16px + env(safe-area-inset-top)))
+    max(20px, calc(16px + env(safe-area-inset-right)))
+    max(24px, calc(16px + env(safe-area-inset-bottom)))
+    max(20px, calc(16px + env(safe-area-inset-left)));
+  background-color: var(--codex-bg);
+  background-image: radial-gradient(
+    circle at 50% 50%,
+    var(--codex-bg-lift) 0%,
+    var(--codex-bg) 62%
+  );
+}
+
+/* Fullscreen particle canvas layer */
+.codex-intro-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 1;
+  transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.codex-intro-canvas--fading {
+  opacity: 0;
+}
+
+/* Centered login card container (always mounted to avoid layout shift) */
+.codex-card-wrap {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 420px;
+}
+
+.codex-card {
+  width: 100%;
+  padding: 36px 32px 30px;
+  border-radius: 24px;
+  background: var(--codex-card-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--codex-card-border);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.65),
+    0 6px 20px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 var(--codex-card-highlight);
+  text-align: center;
+  opacity: 0;
+  transform: translateY(18px);
+  pointer-events: none;
+  transition:
+    opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.codex-card--visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* White rounded logo tile with dark code icon */
+.codex-logo-tile {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 20px;
+  border-radius: 14px;
+  background-color: var(--codex-tile-bg);
+  color: var(--codex-tile-icon);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.codex-logo-icon {
+  width: 24px;
+  height: 24px;
+}
+
+.codex-heading {
+  margin: 0;
+  font-size: 1.6rem;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--codex-text-primary);
+}
+
+.codex-subtext {
+  margin: 10px 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--codex-text-muted);
+}
+
+.codex-actions {
+  margin-top: 28px;
+}
+
+/* Continue with Google button */
+.codex-google-btn {
+  width: 100%;
+  height: 54px;
+  padding: 0 20px;
+  border-radius: 14px;
+  background-color: var(--codex-google-bg);
+  border: 1px solid var(--codex-google-border);
+  color: var(--codex-google-text);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.14s ease,
+    opacity 0.2s ease;
+}
+
+.codex-google-btn:hover:not(:disabled) {
+  border-color: var(--codex-google-border-hover);
+  box-shadow:
+    0 0 0 4px rgba(255, 255, 255, 0.12),
+    0 8px 24px rgba(255, 255, 255, 0.14);
+}
+
+.codex-google-btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.codex-google-btn:focus-visible {
+  outline: 2px solid var(--codex-focus-ring);
+  outline-offset: 3px;
+}
+
+.codex-google-btn:disabled {
+  opacity: 0.68;
+  cursor: not-allowed;
+}
+
+.codex-google-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.codex-error {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background-color: var(--codex-error-bg);
+  border: 1px solid var(--codex-error-border);
+  color: var(--codex-error-text);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.codex-footer {
+  margin: 20px 0 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--codex-text-dim);
+}
+
+@media (max-width: 599px) {
+  .codex-card {
+    padding: 30px 22px 26px;
+    border-radius: 22px;
+  }
+
+  .codex-heading {
+    font-size: 1.45rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .codex-intro-canvas {
+    display: none;
+  }
+
+  .codex-card {
+    transition: none;
+    transform: none;
+  }
+}
