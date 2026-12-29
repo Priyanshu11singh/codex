@@ -1,15 +1,22 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createSlice } from "@reduxjs/toolkit"
 
-const userSlice=createSlice({
-    name:"user",
-    initialState:{
-        userData:null,
+const userSlice = createSlice({
+  name: "user",
+  initialState: {
+    userData: null,
+    loading: true,
+  },
+  reducers: {
+    setUserData: (state, action) => {
+      state.userData = action.payload
+      state.loading = false
     },
-    reducers:{
-        setUserdata:()=>{
-            
-        }
-    }
-
-
+    clearUserData: (state) => {
+      state.userData = null
+      state.loading = false
+    },
+  },
 })
+
+export const { setUserData, clearUserData } = userSlice.actions
+export default userSlice.reducer
